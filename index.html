@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap" rel="stylesheet">
+    <title>SHOE LAB - Premium Store</title>
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <nav class="glass sticky top-0 z-50 border-b border-slate-200/50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-black italic tracking-tighter text-blue-700">SHOE<span class="text-slate-900">LAB.</span></h1>
+            <a href="admin.html" class="bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">Admin Panel</a>
+        </div>
+    </nav>
+
+    <header class="relative py-24 bg-slate-900 overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20"></div>
+        <div class="container mx-auto px-6 relative z-10 text-center">
+            <h2 class="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">Step into the <span class="text-blue-500 italic">Future</span></h2>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto leading-relaxed">"เปลี่ยนลุคเดิมๆ ให้ดูคูลกว่าใคร เทคโนโลยีจัดเต็ม แต่ราคาเข้าถึงง่ายที่ SHOE LAB </p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-20">
+        <div id="product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+            <div class="col-span-full text-center py-20 text-slate-400 italic">กำลังเปิดคลังสินค้า...</div>
+        </div>
+    </main>
+
+   <!-- Modal ดูรายละเอียด (แบบเน้นรูปใหญ่พิเศษ ไม่ตัดขอบ และมี Padding) -->
+<div id="modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6 bg-black/80 backdrop-blur-md">
+    <!-- ปรับ max-w-7xl เพื่อให้หน้าต่างกว้างที่สุดเท่าที่จะกว้างได้ รูปจะได้ใหญ่ตาม -->
+    <div class="bg-white w-full max-w-7xl h-[85vh] rounded-[3.5rem] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.3)] transform transition-all scale-95 opacity-0 flex flex-col md:flex-row" id="modal-content">
+        
+        <!-- ฝั่งซ้าย: พื้นที่แสดงรูปภาพ (ปรับให้ครองพื้นที่ 60% เพื่อความใหญ่) -->
+        <!-- p-12 คือ Padding ที่คุณต้องการเก็บไว้เพื่อให้รูปไม่ติดขอบ -->
+        <div class="md:w-[60%] h-1/2 md:h-full bg-slate-50 flex items-center justify-center p-12 border-r border-slate-100 relative group">
+            <div class="w-full h-full flex items-center justify-center">
+                <!-- ใช้ w-full h-full และ object-contain เพื่อให้รูปขยายจนเต็มพื้นที่ Padding โดยไม่โดนตัด -->
+                <img id="modal-img" src="" class="w-full h-full object-contain drop-shadow-[0_35px_35px_rgba(0,0,0,0.15)] transition-transform duration-700 group-hover:scale-105">
+            </div>
+            <!-- ปุ่มปิดแบบลอยตัว (เพื่อให้ฝั่งขวามีพื้นที่ข้อมูลมากขึ้น) -->
+            <button onclick="closeModal()" class="absolute top-8 left-8 bg-white/80 hover:bg-white text-slate-400 hover:text-slate-900 w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-sm z-10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- ฝั่งขวา: รายละเอียดสินค้า (พื้นที่ 40%) -->
+        <div class="md:w-[40%] h-1/2 md:h-full p-16 flex flex-col bg-white overflow-y-auto">
+            <div class="mb-auto">
+                <span id="modal-id" class="text-blue-600 font-black text-xs tracking-[0.3em] uppercase mb-6 block"></span>
+                <h3 id="modal-name" class="text-5xl lg:text-6xl font-bold mb-8 leading-[1.1] text-slate-900 tracking-tighter"></h3>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em] mb-3">Description</h4>
+                        <p id="modal-detail" class="text-slate-500 text-xl leading-relaxed font-light"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ส่วนราคาและปุ่มสั่งซื้อ -->
+            <div class="mt-16 pt-10 border-t border-slate-100 flex flex-col gap-8">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-black uppercase mb-1 tracking-widest">Premium Price</p>
+                        <span id="modal-price" class="text-5xl font-black text-slate-900"></span>
+                    </div>
+                </div>
+                <button class="w-full bg-blue-600 text-white py-6 rounded-[2rem] text-xl font-bold hover:bg-blue-700 transition-all shadow-[0_20px_40px_rgba(37,99,235,0.25)] active:scale-[0.98] uppercase tracking-widest">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = { 
+            projectId: "myshop-a6704" // ใส่ค่าของคุณให้ครบ
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function fetchProducts() {
+            const list = document.getElementById('product-list');
+            const snap = await getDocs(collection(db, "goods"));
+            list.innerHTML = '';
+
+            snap.forEach(dSnapshot => {
+                const item = dSnapshot.data();
+                const docId = dSnapshot.id;
+                list.innerHTML += `
+                    <div class="group bg-white rounded-[3rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 flex flex-col">
+                        <div class="relative h-80 bg-slate-50 flex items-center justify-center p-12 cursor-pointer" onclick="openModal('${docId}')">
+                            <img src="${item.goods_pic}" class="max-w-full max-h-full object-contain transition duration-700 group-hover:scale-110 drop-shadow-xl">
+                            <div class="absolute top-8 right-8 bg-white shadow-sm px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest">ID: ${item.goods_id}</div>
+                        </div>
+                        <div class="p-10 flex-1 flex flex-col">
+                            <h3 class="text-2xl font-bold mb-3 group-hover:text-blue-600 transition cursor-pointer" onclick="openModal('${docId}')">${item.goods_name}</h3>
+                            <p class="text-slate-400 text-sm mb-8 line-clamp-2 italic">${item.goods_detail || 'No description available.'}</p>
+                            <div class="mt-auto flex items-center justify-between border-t border-slate-50 pt-8">
+                                <span class="text-2xl font-black text-slate-900">${Number(item.goods_price).toLocaleString()} ฿</span>
+                                <button onclick="openModal('${docId}')" class="w-14 h-14 flex items-center justify-center bg-slate-900 text-white rounded-2xl hover:bg-blue-600 transition-all duration-300 shadow-lg">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.openModal = async (id) => {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            const d = await getDoc(doc(db, "goods", id));
+            const item = d.data();
+
+            document.getElementById('modal-img').src = item.goods_pic;
+            document.getElementById('modal-name').innerText = item.goods_name;
+            document.getElementById('modal-id').innerText = "Product Reference: " + item.goods_id;
+            document.getElementById('modal-detail').innerText = item.goods_detail;
+            document.getElementById('modal-price').innerText = Number(item.goods_price).toLocaleString() + " ฿";
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        window.closeModal = () => {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); }, 200);
+        }
+
+        fetchProducts();
+    </script>
+</body>
+</html>
